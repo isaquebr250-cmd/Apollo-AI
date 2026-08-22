@@ -1,0 +1,89 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: var(--dl-bg);
+  color: var(--dl-txt);
+  font-family: var(--dl-font-body);
+  overflow: hidden;
+}
+
+html, body {
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -8%, rgba(82, 207, 255, 0.12), transparent 60%),
+    radial-gradient(ellipse 800px 500px at 100% 10%, rgba(194, 233, 255, 0.10), transparent 55%),
+    radial-gradient(ellipse 900px 600px at 50% 115%, rgba(82, 207, 255, 0.08), transparent 55%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.012) 0px, transparent 1px, transparent 3px),
+    repeating-linear-gradient(0deg, rgba(120, 215, 255, 0.05) 0 1px, transparent 1px 52px),
+    repeating-linear-gradient(90deg, rgba(120, 215, 255, 0.05) 0 1px, transparent 1px 52px),
+    var(--dl-bg) !important;
+  background-attachment: fixed, fixed, fixed, fixed, fixed, fixed, fixed;
+}
+
+::selection {
+  background: var(--dl-primary);
+  color: #031018;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--dl-border-strong);
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--dl-primary-dim);
+}
+
+.mono {
+  font-family: var(--dl-font-mono);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 10px;
+  z-index: 9999;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--dl-border-strong), var(--dl-border-strong)) top left / 30px 2px no-repeat,
+    linear-gradient(var(--dl-border-strong), var(--dl-border-strong)) top left / 2px 30px no-repeat,
+    linear-gradient(var(--dl-border-strong), var(--dl-border-strong)) top right / 30px 2px no-repeat,
+    linear-gradient(var(--dl-border-strong), var(--dl-border-strong)) top right / 2px 30px no-repeat,
+    linear-gradient(var(--dl-border-strong), var(--dl-border-strong)) bottom left / 30px 2px no-repeat,
+    linear-gradient(var(--dl-border-strong), var(--dl-border-strong)) bottom left / 2px 30px no-repeat,
+    linear-gradient(var(--dl-border-strong), var(--dl-border-strong)) bottom right / 30px 2px no-repeat,
+    linear-gradient(var(--dl-border-strong), var(--dl-border-strong)) bottom right / 2px 30px no-repeat;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: -8%;
+  height: 9%;
+  z-index: 9998;
+  pointer-events: none;
+  opacity: .6;
+  background: linear-gradient(180deg, transparent, rgba(140, 225, 255, 0.05), rgba(140, 225, 255, 0.14), transparent);
+  animation: dlScan 8s linear infinite;
+}
+
+@keyframes dlScan {
+  0% { transform: translateY(0); }
+  100% { transform: translateY(1150%); }
+}

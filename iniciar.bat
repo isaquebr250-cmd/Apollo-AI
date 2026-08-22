@@ -1,11 +1,11 @@
 @echo off
-title JARVIS - Antena Holografica
+title APOLLO - Antena Holografica
 color 0B
 chcp 65001 >nul
 
 echo.
 echo   ============================================
-echo     J.A.R.V.I.S.  -  INICIALIZANDO ANTENA
+echo     A.P.O.L.L.O.  -  INICIALIZANDO ANTENA
 echo   ============================================
 echo.
 
@@ -35,6 +35,6 @@ echo.
 echo   Pressione Ctrl+C no terminal para desligar.
 echo.
 
-node server.js
+node server.cjs
 
 pause

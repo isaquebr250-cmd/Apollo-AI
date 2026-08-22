@@ -1,0 +1,34 @@
+:root {
+  --dl-bg: #02060d;
+  --dl-surface: #050d19;
+  --dl-card: rgba(9, 24, 40, 0.52);
+  --dl-border: rgba(120, 215, 255, 0.18);
+  --dl-border-strong: rgba(140, 225, 255, 0.45);
+  --dl-primary: #52cfff;
+  --dl-primary-dim: #0d8fd8;
+  --dl-accent: #c2e9ff;
+  --dl-txt: #f1fbff;
+  --dl-txt2: #a9c9de;
+  --dl-txt3: #5b7d97;
+  --dl-green: #36eeb0;
+  --dl-red: #ff5d63;
+  --dl-yellow: #ffcf70;
+  --dl-chanfer: 16px;
+  --dl-chanfer-sm: 10px;
+  --dl-radius: 10px;
+  --dl-radius-lg: 14px;
+  --dl-ease: cubic-bezier(.22, 1, .36, 1);
+  --dl-dur: .22s;
+  --dl-grad: linear-gradient(120deg, var(--dl-primary), var(--dl-accent));
+  --dl-font-display: "Orbitron", "SF Mono", sans-serif;
+  --dl-font-mono: "Share Tech Mono", "SF Mono", monospace;
+  --dl-font-body: "Rajdhani", -apple-system, sans-serif;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+  }
+}

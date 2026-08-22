@@ -20,8 +20,8 @@ const { URL } = require("url");
 
 const PORT = 4242;
 const HOST = "127.0.0.1";
-const HTML_FILE = path.join(__dirname, "JARVIS_HUD.html");
-const HTML_V6 = path.join(__dirname, "JARVIS_v6.html");
+const HTML_FILE = path.join(__dirname, "Apollo_AI.html");
+const HTML_V6 = path.join(__dirname, "Apollo_AI.html");
 
 const PROXY_ALLOWLIST = ["calendar.google.com", "news.google.com"];
 const IMAP_ALLOWLIST = ["imap.gmail.com"];
@@ -38,6 +38,100 @@ function send(res, status, body, extraHeaders){
 }
 function sendJSON(res, status, obj){
   send(res, status, JSON.stringify(obj), { "content-type":"application/json; charset=utf-8" });
+}
+
+/* ---------- IA LOCAL (Ollama) — sem chave de API ---------- */
+const OLLAMA_URL = process.env.OLLAMA_URL || "http://127.0.0.1:11434";
+const OLLAMA_MODEL = process.env.OLLAMA_MODEL || "qwen2.5:1.5b";
+
+function ollamaChat(messages, system, cb){
+  const body = JSON.stringify({
+    model: OLLAMA_MODEL,
+    messages: system ? [{ role:"system", content: system }, ...messages] : messages,
+    stream: false,
+    options: { temperature: 0.7, num_predict: 400 }
+  });
+  const req = http.request(OLLAMA_URL + "/api/chat", {
+    method:"POST",
+    headers:{ "content-type":"application/json", "content-length": Buffer.byteLength(body) },
+    timeout: 120000
+  }, (resp)=>{
+    let data = "";
+    resp.on("data", c=> data += c);
+    resp.on("end", ()=>{
+      try{
+        const j = JSON.parse(data);
+        const text = j && j.message && j.message.content ? j.message.content.trim() : "";
+        if(!text) return cb(new Error("Ollama devolveu resposta vazia"));
+        cb(null, text);
+      }catch(e){ cb(e); }
+    });
+  });
+  req.on("error", cb);
+  req.on("timeout", ()=>{ req.destroy(new Error("Ollama demorou demais")); });
+  req.write(body);
+  req.end();
+}
+
+function handleAiChat(req, res){
+  let raw = "";
+  req.on("data", c=>{ raw += c; if(raw.length > 512*1024) req.destroy(); });
+  req.on("end", ()=>{
+    let parsed;
+    try{ parsed = JSON.parse(raw); }catch(e){ return sendJSON(res, 400, { erro:"JSON inválido." }); }
+    const messages = Array.isArray(parsed.messages) ? parsed.messages.slice(-12) : [];
+    if(!messages.length) return sendJSON(res, 400, { erro:"Nenhuma mensagem." });
+    const system = typeof parsed.system === "string" ? parsed.system : "";
+
+    const envKey = process.env.ANTHROPIC_API_KEY || "";
+    if(envKey){
+      const body = JSON.stringify({
+        model: process.env.ANTHROPIC_MODEL || "claude-sonnet-4-5",
+        max_tokens: 400,
+        system,
+        messages
+      });
+      const areq = https.request("https://api.anthropic.com/v1/messages", {
+        method:"POST",
+        headers:{
+          "x-api-key": envKey,
+          "anthropic-version":"2023-06-01",
+          "content-type":"application/json",
+          "content-length": Buffer.byteLength(body)
+        },
+        timeout: 60000
+      }, (ares)=>{
+        let adata = "";
+        ares.on("data", c=> adata += c);
+        ares.on("end", ()=>{
+          try{
+            const aj = JSON.parse(adata);
+            const text = aj && aj.content && aj.content[0] && aj.content[0].text;
+            if(ares.statusCode === 200 && text) return sendJSON(res, 200, { text, provider:"claude" });
+          }catch(e){}
+          ollamaChat(messages, system, (err, otext)=>{
+            if(err) return sendJSON(res, 502, { erro:"IA indisponível: " + err.message });
+            sendJSON(res, 200, { text: otext, provider:"ollama" });
+          });
+        });
+      });
+      areq.on("error", ()=>{
+        ollamaChat(messages, system, (err, otext)=>{
+          if(err) return sendJSON(res, 502, { erro:"IA indisponível: " + err.message });
+          sendJSON(res, 200, { text: otext, provider:"ollama" });
+        });
+      });
+      areq.on("timeout", ()=> areq.destroy(new Error("timeout")));
+      areq.write(body);
+      areq.end();
+      return;
+    }
+
+    ollamaChat(messages, system, (err, otext)=>{
+      if(err) return sendJSON(res, 502, { erro:"IA local indisponível: " + err.message + ". Verifique se o Ollama está rodando e o modelo baixado." });
+      sendJSON(res, 200, { text: otext, provider:"ollama" });
+    });
+  });
 }
 
 /* ---------- PROXY (agenda + notícias) ---------- */
@@ -534,9 +628,9 @@ async function pcAction(action, payload){
     }
     case "pdf": {
       const fs = require("fs"), path = require("path");
-      const title = String(payload.title || "JARVIS").slice(0, 80);
+      const title = String(payload.title || "APOLLO").slice(0, 80);
       const text = String(payload.text || "").slice(0, 3000);
-      const outPath = path.join(process.env.USERPROFILE || ".", "JARVIS_" + Date.now() + ".pdf");
+      const outPath = path.join(process.env.USERPROFILE || ".", "APOLLO_" + Date.now() + ".pdf");
       const latin = s => Buffer.from(s, "utf-8").toString("latin1");
       const esc = s => s.replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)").replace(/\r/g,"");
       const body = [];
@@ -689,22 +783,68 @@ const server = http.createServer((req, res)=>{
   if(req.method === "POST" && parsedUrl.pathname === "/pc"){
     return handlePc(req, res);
   }
+  if((req.method === "POST") && parsedUrl.pathname === "/ai/chat"){
+    return handleAiChat(req, res);
+  }
+  if(req.method === "GET" && parsedUrl.pathname === "/ai/status"){
+    return ollamaChat([{ role:"user", content:"ping" }], "", (err)=>{
+      sendJSON(res, 200, { ollama: !err, model: OLLAMA_MODEL });
+    });
+  }
   if((req.method === "GET" || req.method === "HEAD") && (parsedUrl.pathname === "/" || parsedUrl.pathname === "/app")){
     try{
       const html = fs.readFileSync(HTML_FILE);
       send(res, 200, html, { "content-type":"text/html; charset=utf-8", "cache-control":"no-store" });
     }catch(err){
-      sendJSON(res, 500, { erro:"Não consegui ler JARVIS_HUD.html: " + err.message });
+      sendJSON(res, 500, { erro:"Não consegui ler Apollo_AI.html: " + err.message });
     }
     return;
+  }
+  // compatibilidade com atalhos antigos
+  if(req.method === "GET" && (parsedUrl.pathname === "/JARVIS_v6.html" || parsedUrl.pathname === "/jarvis_v6.html")){
+    res.writeHead(302, { Location:"/v6" }); res.end(); return;
+  }
+  if(req.method === "GET" && parsedUrl.pathname === "/JARVIS_HUD.html"){
+    res.writeHead(302, { Location:"/" }); res.end(); return;
   }
   if((req.method === "GET" || req.method === "HEAD") && parsedUrl.pathname === "/v6"){
     try{
       const html = fs.readFileSync(HTML_V6);
       send(res, 200, html, { "content-type":"text/html; charset=utf-8", "cache-control":"no-store" });
     }catch(err){
-      sendJSON(res, 500, { erro:"Não consegui ler JARVIS_v6.html: " + err.message });
+      sendJSON(res, 500, { erro:"Não consegui ler Apollo_AI.html: " + err.message });
     }
+    return;
+  }
+  if((req.method === "GET" || req.method === "HEAD") && parsedUrl.pathname.startsWith("/apollo_assets/")){
+    const assetsRoot = path.join(__dirname, "apollo_assets");
+    const filePath = path.join(assetsRoot, path.normalize(parsedUrl.pathname).replace(/^[/\\]*apollo_assets[/\\]?/, ""));
+    if(!filePath.startsWith(assetsRoot + path.sep)){
+      sendJSON(res, 403, { erro:"Acesso negado." }); return;
+    }
+    fs.readFile(filePath, (err, data)=>{
+      if(err){ sendJSON(res, 404, { erro:"Arquivo não encontrado: " + parsedUrl.pathname }); return; }
+      const ext = path.extname(filePath).toLowerCase();
+      const mime = {
+        ".css":"text/css; charset=utf-8",
+        ".js":"text/javascript; charset=utf-8",
+        ".mjs":"text/javascript; charset=utf-8",
+        ".json":"application/json; charset=utf-8",
+        ".png":"image/png",
+        ".jpg":"image/jpeg",
+        ".jpeg":"image/jpeg",
+        ".gif":"image/gif",
+        ".svg":"image/svg+xml",
+        ".webp":"image/webp",
+        ".ico":"image/x-icon",
+        ".woff":"font/woff",
+        ".woff2":"font/woff2",
+        ".ttf":"font/ttf",
+        ".mp3":"audio/mpeg",
+        ".wav":"audio/wav"
+      };
+      send(res, 200, data, { "content-type": mime[ext] || "application/octet-stream", "cache-control":"no-store" });
+    });
     return;
   }
   if(req.method === "GET" && parsedUrl.pathname === "/health"){
@@ -726,7 +866,7 @@ server.on("error", (err)=>{
 });
 
 server.listen(PORT, HOST, ()=>{
-  console.log("⚡ ANTENA DO JARVIS ONLINE — porta " + PORT + ".");
+  console.log("⚡ ANTENA DO APOLLO ONLINE — porta " + PORT + ".");
   console.log("🌐 ABRA A INTERFACE EM: http://127.0.0.1:" + PORT + "  (microfone funciona nesse endereço)");
   console.log("🖥 Ponte PC ativa: /system (métricas) e /pc (controle) via PowerShell.");
 });

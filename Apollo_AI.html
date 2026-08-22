@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>A.P.O.L.L.O.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="apollo_assets/css/01-base.css">
+  <link rel="stylesheet" href="apollo_assets/css/02-design-layer.css">
+  <link rel="stylesheet" href="apollo_assets/css/03-command-center.css">
+  <link rel="stylesheet" href="apollo_assets/css/04-calendar.css">
+</head>
+<body>
+
+  <!-- TELA 1: BOOT -->
+  <div id="boot">
+    <div class="boot-title">A.P.O.L.L.O.</div>
+    <div class="boot-rule"></div>
+    <div class="boot-arc" id="bootArc">
+      <div class="arc-seg s1"></div>
+      <div class="arc-seg s2"></div>
+      <div class="arc-seg s3"></div>
+      <div class="arc-seg s4"></div>
+      <div class="arc-seg s5"></div>
+      <div class="arc-seg s6"></div>
+      <div class="arc-core"></div>
+    </div>
+    <div class="boot-sync mono" id="boot-sync">INICIALIZANDO REATOR ARC...</div>
+    <div class="boot-ver mono">v6.0 · MODO TONY STARK</div>
+  </div>
+
+  <!-- TELA 2: ATIVAÇÃO -->
+  <div id="activation">
+    <div class="act-title">A.P.O.L.L.O.</div>
+    <div class="act-sub">Just A Rather Very Intelligent System</div>
+    <button id="activateBtn">► ATIVAR SISTEMA</button>
+    <div class="act-hint">CLIQUE PARA INICIAR</div>
+  </div>
+
+  <!-- APP -->
+  <div id="app">
+    <div class="topbar">
+      <span class="brand mono">A.P.O.L.L.O.</span>
+      <input id="apiKeyInput" type="password" placeholder="Cole sua Anthropic API key (sk-ant-...)" />
+      <button id="saveKeyBtn">SALVAR</button>
+      <button id="gearBtn" title="Configurações">⚙<span class="badge" id="actionBadge">0</span></button>
+      <button id="faceBtn" title="Tela FACE (atalho: F)" onclick="window.faceModeToggle && window.faceModeToggle()">🛰 FACE</button>
+      <button id="presentBtn" title="Modo apresentação">🎬</button>
+      <button id="powerBtn" title="Desligar sistemas (atalho: D)">⏻</button>
+    </div>
+
+    <div class="tabbar">
+      <button class="tabbtn active" data-tab="assistente">🧠 ASSISTENTE</button>
+      <button class="tabbtn" data-tab="agenda">📅 AGENDA</button>
+      <button class="tabbtn" data-tab="calendario">🗓 CALENDÁRIO</button>
+      <button class="tabbtn" data-tab="emails">✉ E-MAILS<span class="badge" id="tabEmailBadge">0</span></button>
+      <button class="tabbtn" data-tab="noticias">📰 NOTÍCIAS</button>
+      <button class="tabbtn" data-tab="digest">☀ DIGEST</button>
+      <button class="tabbtn" data-tab="tarefas">✅ TAREFAS<span class="badge" id="tabTaskBadge">0</span></button>
+      <button class="tabbtn" data-tab="financas">💰 FINANÇAS</button>
+      <button class="tabbtn" data-tab="estudos">📚 ESTUDOS</button>
+      <button class="tabbtn" data-tab="agentes">🛰 AGENTES<span class="badge" id="tabAgentBadge">0</span></button>
+    </div>
+
+    <div class="main">
+      <div class="panel show" id="assistentePanel">
+        <div class="cc-grid">
+
+          <!-- COLUNA ESQUERDA — telemetria do sistema -->
+          <div class="hud-col">
+            <div class="hud-panel">
+              <div class="hud-title">STATUS DO SISTEMA</div>
+              <div class="hud-row"><span class="hud-dot ok" id="hudStatusDot"></span><span class="hud-state mono" id="hudStatusText">NORMAL</span></div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">PROCESSAMENTO</div>
+              <div class="hud-big mono" id="hudProc">IDLE</div>
+              <div class="hud-bar"><i id="hudProcBar"></i></div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">CPU</div>
+              <div class="hud-big mono" id="hudCpu">--%</div>
+              <div class="hud-bar"><i id="hudCpuBar"></i></div>
+              <canvas class="hud-spark" id="hudCpuSpark" width="220" height="34"></canvas>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">GPU</div>
+              <div class="hud-big mono" id="hudGpu">--%</div>
+              <div class="hud-bar"><i id="hudGpuBar"></i></div>
+              <div class="hud-sub mono" id="hudGpuName">—</div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">MEMÓRIA</div>
+              <div class="hud-big mono" id="hudRam">-- GB</div>
+              <div class="hud-sub mono" id="hudRamSub">—</div>
+              <div class="hud-bar"><i id="hudRamBar"></i></div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">DISCO</div>
+              <div class="hud-big mono" id="hudDisk">--%</div>
+              <div class="hud-sub mono" id="hudDiskSub">—</div>
+              <div class="hud-bar"><i id="hudDiskBar"></i></div>
+            </div>
+          </div>
+
+          <!-- CENTRO — núcleo de IA + conversa -->
+          <div class="cc-center">
+            <div class="orb-wrap" id="orbWrap">
+              <div class="core"></div>
+              <div class="orb-ring r1"></div>
+              <div class="orb-ring r2"></div>
+              <div class="coil"></div>
+              <div class="coil c2"></div>
+              <div class="orb"></div>
+            </div>
+            <div class="asst-name mono">A.P.O.L.L.O.</div>
+            <div class="status mono" id="statusText">OCIOSO</div>
+
+            <div class="transcript" id="transcript"></div>
+
+            <div class="quick-chips" id="quickChips"></div>
+
+            <div class="controls">
+              <button class="iconbtn" id="cfgBtn" title="Configurar automações">⚙</button>
+              <button class="iconbtn" id="micBtn" title="Microfone">🎤</button>
+              <input id="textInput" type="text" placeholder="ou digite e tecle Enter..." />
+              <button class="iconbtn" id="stopBtn" title="Interromper fala">⏹</button>
+            </div>
+          </div>
+
+          <!-- COLUNA DIREITA — hora, voz, rede, conexão, temperatura, notificações -->
+          <div class="hud-col">
+            <div class="hud-panel hud-clockpanel">
+              <div class="hud-title">HORA</div>
+              <div class="hud-clock mono" id="hudClock">--:--:--</div>
+              <div class="hud-sub mono" id="hudDate">—</div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">MICROFONE</div>
+              <div class="hud-row"><span class="hud-dot" id="hudMicDot"></span><span class="hud-state mono" id="hudMic">PRONTO</span></div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">REDE</div>
+              <div class="hud-row"><span class="hud-dot ok" id="hudNetDot"></span><span class="hud-state mono" id="hudNet">—</span></div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">CONEXÃO</div>
+              <div class="hud-row"><span class="hud-dot" id="hudConnDot"></span><span class="hud-state mono" id="hudConn">VERIFICANDO</span></div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">TEMPERATURA</div>
+              <div class="hud-big mono" id="hudTemp">--°C</div>
+              <div class="hud-bar"><i id="hudTempBar"></i></div>
+            </div>
+            <div class="hud-panel">
+              <div class="hud-title">NOTIFICAÇÕES</div>
+              <div class="hud-state mono" id="hudNotif">NENHUMA</div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="brainbar">
+          <span class="b-title mono">🧠 SECOND BRAIN</span>
+          <span class="b-sub">memória viva do senhor</span>
+          <span class="spacer"></span>
+          <span class="b-count mono" id="brainCount">0 notas · 0 áreas</span>
+          <button class="smallbtn" id="addNoteBtn" title="Nova nota">+</button>
+          <button class="smallbtn" id="reloadBtn" title="Recarregar">⟳</button>
+        </div>
+
+        <div class="graph-wrap">
+          <div id="graphContainer"></div>
+        </div>
+
+        <div class="legend" id="legend"></div>
+      </div>
+
+      <div class="panel" id="agendaPanel">
+        <div class="panel-title">📅 AGENDA <span class="sub">hoje + próximos 7 dias</span></div>
+        <div id="agendaAntennaWarn" class="antenna-warn" style="display:none;">ANTENA OFFLINE — rode <b>node server.js</b> num terminal na pasta do projeto e clique em ⟳.</div>
+        <div id="agendaContent"></div>
+      </div>
+
+      <div class="panel" id="calendarioPanel">
+        <div class="panel-title">🗓 CALENDAR SYSTEM <span class="sub" id="calSub"></span></div>
+
+        <div class="cal-nav">
+          <button class="cal-btn" id="calPrevYear" title="Ano anterior">◀◀</button>
+          <button class="cal-btn" id="calPrevMonth" title="Mês anterior">◀</button>
+          <div class="cal-head">
+            <span id="calMonthYear"></span>
+            <div class="cal-selects">
+              <select id="calMonthSel" title="Ir para o mês"></select>
+              <select id="calYearSel" title="Ir para o ano"></select>
+            </div>
+          </div>
+          <button class="cal-btn" id="calNextMonth" title="Próximo mês">▶</button>
+          <button class="cal-btn" id="calNextYear" title="Próximo ano">▶▶</button>
+          <button class="cal-btn primary" id="calTodayBtn">HOJE</button>
+        </div>
+
+        <div class="cal-wrap">
+          <div class="cal-main">
+            <div id="calGrid"></div>
+            <div id="calDayDetail"></div>
+          </div>
+          <div class="cal-side">
+            <div class="cal-box glow"><div class="cal-box-title">▶ PRÓXIMO EVENTO</div><div id="calNext"></div></div>
+            <div class="cal-box glow"><div class="cal-box-title">⏱ CONTAGEM REGRESSIVA</div><div id="calCountdown"></div></div>
+            <div class="cal-box"><div class="cal-box-title">📊 RESUMO</div><div id="calSummary"></div></div>
+            <div class="cal-box"><div class="cal-box-title">🎉 FERIADOS DO MÊS</div><div id="calHolidays"></div></div>
+            <div class="cal-box"><div class="cal-box-title">🟦 LEGENDA</div><div id="calLegend"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" id="emailsPanel">
+        <div class="panel-title">✉ E-MAILS <span class="sub" id="emailsSub"></span></div>
+        <div id="emailsAntennaWarn" class="antenna-warn" style="display:none;">ANTENA OFFLINE — rode <b>node server.js</b> num terminal na pasta do projeto e clique em ⟳.</div>
+        <div id="emailsContent"></div>
+      </div>
+
+      <div class="panel" id="noticiasPanel">
+        <div class="panel-title">📰 RADAR DE NOTÍCIAS</div>
+        <div id="noticiasAntennaWarn" class="antenna-warn" style="display:none;">ANTENA OFFLINE — rode <b>node server.js</b> num terminal na pasta do projeto e clique em ⟳.</div>
+        <div id="noticiasContent"></div>
+      </div>
+
+      <div class="panel" id="digestPanel">
+        <div class="panel-title">☀ MORNING DIGEST</div>
+        <button id="digestBtnMain">GERAR DIGEST AGORA</button>
+        <div id="digestContent"><div class="digest-empty">Nenhum digest gerado ainda hoje. Diga "bom dia" ou clique no botão acima.</div></div>
+      </div>
+
+      <div class="panel" id="tarefasPanel">
+        <div class="panel-title">✅ TAREFAS & LEMBRETES <span class="sub">"me lembra de X às HH:MM"</span></div>
+        <div class="controls" style="max-width:640px;">
+          <input id="taskInput" type="text" placeholder="Nova tarefa (ex: pagar conta às 18:00)" style="flex:1; background:#081222; border:1px solid var(--line); color:var(--text); padding:10px 12px; border-radius:20px; font-size:.85rem;" />
+          <button class="iconbtn" id="taskAddBtn" title="Adicionar">+</button>
+        </div>
+        <div id="tarefasContent" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="panel" id="financasPanel">
+        <div class="panel-title">💰 FINANÇAS <span class="sub">"gastei 40 reais no mercado"</span></div>
+        <div id="financeGoalBar"></div>
+        <div class="controls" style="max-width:640px;">
+          <input id="financeInput" type="text" placeholder="Novo gasto (ex: 40 mercado)" style="flex:1; background:#081222; border:1px solid var(--line); color:var(--text); padding:10px 12px; border-radius:20px; font-size:.85rem;" />
+          <button class="iconbtn" id="financeAddBtn" title="Adicionar">+</button>
+        </div>
+        <div id="financeChart" style="margin-top:14px;"></div>
+        <div id="financeContent" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="panel" id="estudosPanel">
+        <div class="panel-title">📚 ESTUDOS <span class="sub">"estudei 30 minutos de python"</span></div>
+        <div id="studySuggestion"></div>
+        <div class="controls" style="max-width:640px;">
+          <input id="studyInput" type="text" placeholder="Registrar sessão (ex: 30 python)" style="flex:1; background:#081222; border:1px solid var(--line); color:var(--text); padding:10px 12px; border-radius:20px; font-size:.85rem;" />
+          <button class="iconbtn" id="studyAddBtn" title="Adicionar">+</button>
+        </div>
+        <button id="studyQuizBtn" style="margin-top:10px;">🎯 ME TESTA SOBRE ISSO</button>
+        <div id="quizContent"></div>
+        <div id="studyContent" style="margin-top:14px;"></div>
+      </div>
+
+      <div class="panel" id="agentesPanel">
+        <div class="panel-title">🛰 PAINEL DE AGENTES <span class="sub">constelação dos processos autônomos</span></div>
+        <div class="agents-layout">
+          <div class="agents-const-wrap">
+            <div id="agentsConstContainer"></div>
+          </div>
+          <div class="agents-side">
+            <div id="agentsSummary" class="agents-summary"></div>
+            <div id="agentsDetail" class="agents-detail"><div class="digest-empty">Clique num agente pra ver os detalhes.</div></div>
+            <div id="agentsList" class="agents-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sysbar" id="sysbar"></div>
+  </div>
+
+  <!-- MODAL EDITOR -->
+  <div id="modalOverlay">
+    <div class="modal">
+      <h3 class="mono" id="modalTitle">NOTA</h3>
+      <label>Título</label>
+      <input id="m_title" type="text" />
+      <label>Área</label>
+      <select id="m_area"></select>
+      <label>Conteúdo</label>
+      <textarea id="m_body"></textarea>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="m_cancel">Cancelar</button>
+        <button class="btn-del" id="m_del">Excluir</button>
+        <button class="btn-save" id="m_save">Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="errbar" id="errbar"></div>
+
+  <!-- MODAL CONFIGURAÇÕES -->
+  <div id="settingsOverlay" style="position:fixed; inset:0; background:rgba(2,6,14,.75); z-index:220; display:none; align-items:center; justify-content:center; padding:16px;">
+    <div class="modal settings-modal">
+      <h3 class="mono">⚙ CONFIGURAÇÕES</h3>
+      <div class="set-tabs">
+        <button class="set-tabbtn active" data-set="voz">VOZ</button>
+        <button class="set-tabbtn" data-set="agenda">AGENDA</button>
+        <button class="set-tabbtn" data-set="calendario">CALENDÁRIO</button>
+        <button class="set-tabbtn" data-set="emails">E-MAILS</button>
+        <button class="set-tabbtn" data-set="noticias">NOTÍCIAS</button>
+        <button class="set-tabbtn" data-set="motor">MOTOR</button>
+        <button class="set-tabbtn" data-set="automacao">AUTOMAÇÃO</button>
+        <button class="set-tabbtn" data-set="telegram">TELEGRAM</button>
+        <button class="set-tabbtn" data-set="dados">DADOS</button>
+      </div>
+
+      <div class="set-section show" id="set-voz">
+        <label>Voz do sistema</label>
+        <select id="voiceSelect"></select>
+        <div class="range-row"><label>Velocidade</label><input type="range" id="voiceRate" min="0.5" max="1.3" step="0.05" value="0.92"><span class="val" id="voiceRateVal">0.92</span></div>
+        <div class="range-row"><label>Tom (pitch)</label><input type="range" id="voicePitch" min="0.3" max="1.2" step="0.05" value="0.62"><span class="val" id="voicePitchVal">0.62</span></div>
+        <div class="voice-test-row">
+          <button id="voiceTestBtn">▶ TESTAR VOZ</button>
+          <button id="voiceSaveBtn">SALVAR VOZ</button>
+        </div>
+        <div class="toggle-row">
+          <span>EFEITOS SONOROS</span>
+          <label class="switch"><input type="checkbox" id="soundToggle"><span class="slider-tog"></span></label>
+        </div>
+        <p class="set-hint">Perfil A.P.O.L.L.O.: voz masculina grave (pitch ~0.6) e cadência calma (~0.92). Escolha um Tom masculino disponível no seu navegador pra um efeito mais próximo do reator.</p>
+      </div>
+
+      <div class="set-section" id="set-agenda">
+        <p class="set-hint"><b>Como pegar o link:</b> Google Agenda no computador → ⚙ Configurações → clique na agenda na lista à esquerda → "Integrar agenda" → copie o "Endereço secreto em formato iCal". Esse link fica salvo só no seu navegador e nunca é enviado à IA.</p>
+        <div id="calendarRows"></div>
+        <button class="set-add" id="addCalendarRow">+ ADICIONAR AGENDA</button>
+      </div>
+
+      <div class="set-section" id="set-calendario">
+        <label>Nome do usuário (saudação)</label>
+        <input type="text" id="calUserName" placeholder="Isaque">
+        <div class="row-grid">
+          <input type="text" id="calState" placeholder="Estado (UF) — ex: SP" maxlength="2" style="text-transform:uppercase;">
+          <input type="text" id="calCity" placeholder="Município — ex: Jundiaí">
+        </div>
+        <p class="set-hint">Feriados nacionais (fixos e móveis) são calculados automaticamente para qualquer ano. Feriados estaduais são aplicados pela UF acima. Use os campos abaixo para feriados municipais ou personalizados.</p>
+        <label>Feriados personalizados (municipais/estaduais)</label>
+        <div id="calCustomHolidayRows"></div>
+        <button class="set-add" id="addCustomHolidayRow">+ ADICIONAR FERIADO</button>
+        <div class="toggle-row">
+          <span>NOTIFICAÇÃO SONORA NOS LEMBRETES</span>
+          <label class="switch"><input type="checkbox" id="calSoundToggle"><span class="slider-tog"></span></label>
+        </div>
+        <div class="toggle-row">
+          <span>AVISO POR VOZ NOS LEMBRETES</span>
+          <label class="switch"><input type="checkbox" id="calVoiceToggle"><span class="slider-tog"></span></label>
+        </div>
+        <button class="set-add" id="saveCalSettingsBtn">SALVAR CALENDÁRIO</button>
+      </div>
+
+      <div class="set-section" id="set-emails">
+        <p class="set-hint">
+          <b>Ordem importa:</b> (1) ative a verificação em 2 etapas em myaccount.google.com/security &nbsp;
+          (2) depois vá em myaccount.google.com/apppasswords, crie um app "Apollo" e copie a senha de 16 letras &nbsp;
+          (3) cole essa senha aqui — NÃO é sua senha normal do Gmail. O A.P.O.L.L.O. só LÊ e-mails (BODY.PEEK): nunca marca como lido, responde ou apaga nada. Remetente/assunto/trecho são enviados à Anthropic só pra triagem.
+        </p>
+        <div id="emailRows"></div>
+        <button class="set-add" id="addEmailRow">+ ADICIONAR CONTA</button>
+      </div>
+
+      <div class="set-section" id="set-noticias">
+        <label>Assuntos (separados por vírgula)</label>
+        <input type="text" id="newsSubjects" placeholder="jundiaí, futebol, IA, tecnologia">
+        <div class="range-row"><label>Manchetes</label><input type="range" id="newsCount" min="3" max="10" step="1" value="5"><span class="val" id="newsCountVal">5</span></div>
+        <p class="set-hint">Região: Brasil · Idioma: português · Atualiza a cada 30 min (fonte gratuita: Google News RSS).</p>
+        <button class="set-add" id="saveNewsBtn">SALVAR NOTÍCIAS</button>
+      </div>
+
+      <div class="set-section" id="set-motor">
+        <label>Nível de cérebro</label>
+        <div class="model-opt" data-model="claude-haiku-4-5"><input type="radio" name="modelLevel"><div><div class="m-name">ECONÔMICO</div><div class="m-desc">claude-haiku-4-5 · rápido e barato</div></div></div>
+        <div class="model-opt" data-model="claude-sonnet-5"><input type="radio" name="modelLevel"><div><div class="m-name">EQUILIBRADO</div><div class="m-desc">claude-sonnet-5 · meio-termo ideal</div></div></div>
+        <div class="model-opt" data-model="claude-opus-4-8"><input type="radio" name="modelLevel"><div><div class="m-name">MÁXIMO</div><div class="m-desc">claude-opus-4-8 · o mais inteligente</div></div></div>
+        <div class="toggle-row">
+          <span>MODO ECONOMIA</span>
+          <label class="switch"><input type="checkbox" id="economyToggle"><span class="slider-tog"></span></label>
+        </div>
+        <p class="set-hint">Com o modo economia ligado: agenda e notícias não gastam token, e-mails são triados em 1 chamada por lote com cache, comandos comuns são respondidos sem chamar a API, e o digest usa 1 chamada compacta por dia.</p>
+      </div>
+
+      <div class="set-section" id="set-automacao">
+        <p class="set-hint"><b>Regras simples:</b> "se chegar essa hora, o A.P.O.L.L.O. fala isso." Funciona enquanto a aba estiver aberta.</p>
+        <div class="toggle-row">
+          <span>NOTIFICAÇÕES DO SISTEMA</span>
+          <label class="switch"><input type="checkbox" id="notifToggle"><span class="slider-tog"></span></label>
+        </div>
+        <div id="ruleRows"></div>
+        <button class="set-add" id="addRuleRow">+ ADICIONAR REGRA</button>
+      </div>
+
+      <div class="set-section" id="set-telegram">
+        <p class="set-hint">
+          <b>Como criar seu bot (grátis):</b> abra o Telegram → procure <b>@BotFather</b> → envie <b>/newbot</b> →
+          escolha um nome e um @usuário → ele te dá um TOKEN. Cole o token abaixo, mande UMA mensagem qualquer pro
+          seu bot, e clique em "detectar conversa" pra eu pegar o chat ID automaticamente.
+        </p>
+        <label>Token do bot</label>
+        <input id="tgToken" type="password" placeholder="123456:ABC-DEF...">
+        <label>Chat ID</label>
+        <div style="display:flex; gap:6px;">
+          <input id="tgChatId" type="text" placeholder="detectado automaticamente" style="flex:1;">
+          <button class="rm-row" id="tgDetectBtn" style="border-color:var(--theme); color:var(--theme); padding:0 10px;">detectar</button>
+        </div>
+        <div class="toggle-row">
+          <span>TELEGRAM ATIVO</span>
+          <label class="switch"><input type="checkbox" id="tgEnabledToggle"><span class="slider-tog"></span></label>
+        </div>
+        <button class="set-add" id="tgSaveBtn">SALVAR TELEGRAM</button>
+        <p class="set-hint" id="tgStatusHint"></p>
+      </div>
+
+      <div class="set-section" id="set-dados">
+        <p class="set-hint"><b>Backup completo:</b> exporte todas as notas, tarefas, finanças, estudos, configurações e até a chave de API num único arquivo JSON. Você pode restaurar em qualquer navegador (Borda/Chrome) com o botão importar.</p>
+        <button class="set-add" id="exportDataBtn" style="border-style:solid;">⬇ EXPORTAR BACKUP</button>
+        <button class="set-add" id="importDataBtn" style="border-style:solid; margin-top:8px;">⬆ IMPORTAR BACKUP</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none;">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-cancel" id="settingsClose">Fechar</button>
+      </div>
+    </div>
+  </div>
+
+<script src="apollo_assets/js/01-core.js"></script>
+<script src="apollo_assets/js/02-design-layer-extra.js"></script>
+
+<script src="apollo_assets/js/03-face.js"></script>
+
+<script src="apollo_assets/js/04-centro-comando.js"></script>
+
+<script src="apollo_assets/js/05-pesquisa-estudos.js"></script>
+
+<script src="apollo_assets/js/06-skills.js"></script>
+
+<script src="apollo_assets/js/07-memoria.js"></script>
+
+<script src="apollo_assets/js/08-visao.js"></script>
+
+<!-- ── Painel de configuração de automações ── -->
+<div class="hud-config" id="cfgPanel">
+  <div class="hud-config-card">
+    <h3>CONFIGURAÇÕES DE AUTOMAÇÃO</h3>
+    <div class="cfg-field"><label>MATERIAIS DE ESTUDO — um por linha (app ou site)</label><textarea id="cfgMaterials"></textarea></div>
+    <div class="cfg-field"><label>PASTA DO PROJETO — modo desenvolvimento (ex: C:\Users\isaqu\projetos)</label><input id="cfgProject" /></div>
+    <div class="cfg-field"><label>EDITOR — comando do seu editor (ex: code)</label><input id="cfgEditor" /></div>
+    <div class="cfg-field"><label>DISTRAÇÕES PARA BLOQUEAR — separadas por vírgula (modo foco)</label><input id="cfgDistractions" /></div>
+    <div class="cfg-field"><label>MINUTOS DE FOCO / SESSÃO DE ESTUDOS</label><input id="cfgFocus" type="number" min="1" max="180" /></div>
+    <div class="cfg-field"><label>SITES DA ROTINA — um por linha</label><textarea id="cfgRoutine"></textarea></div>
+    <div class="cfg-field"><label>SITE DE MÍDIA — modo cinema</label><input id="cfgMedia" /></div>
+    <div class="cfg-actions">
+      <button class="cfg-btn" id="cfgSave">SALVAR</button>
+      <button class="cfg-btn ghost" id="cfgCancel">CANCELAR</button>
+    </div>
+  </div>
+</div>
+
+
+
+<script src="apollo_assets/js/09-calendar.js"></script>
+</body>
+</html>
